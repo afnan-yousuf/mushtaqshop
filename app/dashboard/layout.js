@@ -34,6 +34,12 @@ export default function DashboardLayout({ children }) {
             >
               Sales
             </Link>
+            <Link
+              href="/dashboard/categories"
+              className="block p-2 rounded hover:bg-zinc-300 text-zinc-800"
+            >
+              Categories
+            </Link>
           </nav>
         </aside>
         <main className="flex-1 p-8">{children}</main>

@@ -12,7 +12,8 @@
     "mongoose": "^9.13.2",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sweetalert2": "^11.26.26"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
