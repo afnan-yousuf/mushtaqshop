@@ -1,20 +1,25 @@
+// middleware.js (placed in project root alongside package.json)
 import { NextResponse } from "next/server";
+import { verifyToken } from "@/lib/auth";
 
-export function middleware(req) {
-  const { pathname } = req.nextUrl;
-  const token = req.cookies.get("token");
+export async function middleware(request) {
+  const token = request.cookies.get("auth_token")?.value;
+  const user = token ? await verifyToken(token) : null;
+  const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/dashboard") && !token) {
-    return NextResponse.redirect(new URL("/", req.url));
+  // 1. Authentication Check: Must be logged in to view /dashboard or /admin
+  if (!user && (pathname.startsWith("/dashboard"))) {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
-  if (pathname === "/" && token) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+  // 2. Authorization Check: Only 'admin' role can access /admin
+  if (pathname.startsWith("/dashboard") && user?.role !== "admin") {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/", "/dashboard/:path*"],
+  matcher: ["/dashboard/:path*"],
 };

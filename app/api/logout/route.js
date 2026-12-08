@@ -3,11 +3,11 @@ import { NextResponse } from "next/server";
 
 export async function POST() {
   const cookieStore = await cookies();
-  cookieStore.set("token", "", {
+  cookieStore.set("auth_token", "", {
     httpOnly: true,
     path: "/",
     maxAge: 0,
     sameSite: "lax",
   });
-  return NextResponse.json({ success: true });
+  return NextResponse.redirect(new URL("/", "http://localhost:3000"));
 }
