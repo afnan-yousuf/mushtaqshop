@@ -3,12 +3,16 @@
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
+import { formatMoney } from "@/lib/purchase-values.mjs";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rowLoading, setRowLoading] = useState({});
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
 
   useEffect(() => {
     fetchProducts();
@@ -87,18 +91,23 @@ export default function ProductsPage() {
     }
   }
 
+  const filteredProducts = products.filter((product) =>
+    (status === "all" || product.status === status) &&
+    [product.name, product.sku, categoryName(product.cid)].some((value) => String(value || "").toLowerCase().includes(search.trim().toLowerCase()))
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900">Products</h1>
-          <p className="text-zinc-600">Manage your shop products.</p>
+          <p className="text-zinc-600">Your inventory, organized. Keep every product in view.</p>
         </div>
         <Link
           href="/dashboard/products/add"
           className="bg-black text-white px-4 py-2 rounded hover:bg-zinc-800 transition font-medium text-sm"
         >
-          Add Product
+          <Icon name="plus" size={16} /> Add product
         </Link>
       </div>
 
@@ -106,11 +115,12 @@ export default function ProductsPage() {
         <p className="text-zinc-500">Loading products...</p>
       ) : (
         <div className="bg-white p-6 rounded-lg shadow border border-zinc-200">
-          <h2 className="text-lg font-semibold mb-4 text-zinc-900">
-            Product List
-          </h2>
-          {products.length === 0 ? (
-            <p className="text-zinc-500">No products found.</p>
+          <div className="inventory-toolbar">
+            <div><h2 className="text-lg font-semibold text-zinc-900">All products <span className="count-pill">{products.length}</span></h2><p className="text-xs text-zinc-500 mt-1">{products.reduce((sum, product) => sum + Number(product.qty || 0), 0).toLocaleString()} units in inventory</p></div>
+            <div className="inventory-filters"><div className="search-field"><Icon name="search" size={17} /><input aria-label="Search products" type="search" placeholder="Search products or SKU..." value={search} onChange={(e) => setSearch(e.target.value)} /></div><select aria-label="Filter products by status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+          </div>
+          {filteredProducts.length === 0 ? (
+            <div className="empty-panel"><Icon name="box" size={30} /><h3>{products.length ? "No matching products" : "Your inventory starts here"}</h3><p>{products.length ? "Try a different search or status filter." : "Add your first product to start tracking stock."}</p></div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -129,7 +139,7 @@ export default function ProductsPage() {
                       Price
                     </th>
                     <th className="p-3 text-sm font-semibold text-zinc-700">
-                      Qty
+                      Available Qty
                     </th>
                     <th className="p-3 text-sm font-semibold text-zinc-700">
                       Category
@@ -143,7 +153,7 @@ export default function ProductsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((product) => (
+                  {filteredProducts.map((product) => (
                     <tr key={product._id} className="border-b border-zinc-100">
                       <td className="p-3">
                         <div className="flex gap-1">
@@ -174,7 +184,7 @@ export default function ProductsPage() {
                         {product.name}
                       </td>
                       <td className="p-3 text-sm text-zinc-700">
-                        ${Number(product.price || 0).toLocaleString()}
+                        {formatMoney(Number(product.price || 0) * 100)}
                       </td>
                       <td className="p-3 text-sm text-zinc-700">
                         {Number(product.qty || 0).toLocaleString()}

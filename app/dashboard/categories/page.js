@@ -243,7 +243,7 @@ export default function CategoriesPage() {
         {categories.length === 0 ? (
           <p className="text-zinc-500">No categories found.</p>
         ) : (
-          <table className="w-full text-left border-collapse">
+          <div className="overflow-x-auto"><table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-zinc-200">
                 <th className="p-3 text-sm font-semibold text-zinc-700">ID</th>
@@ -333,7 +333,7 @@ export default function CategoriesPage() {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>

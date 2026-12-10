@@ -31,9 +31,22 @@ test("add and update send qty to MongoDB after reloading an older Product schema
     Object.assign(stored, update.$set);
     return { ...stored };
   };
-  Object.assign(context, { NextResponse: Response, dbConnection: async () => {} });
+  Object.assign(context, {
+    NextResponse: Response, dbConnection: async () => {}, Buffer,
+    cloudinary: { uploader: { upload_stream: (_options, callback) => ({
+      end: () => callback(null, { secure_url: "https://example.com/test-product.jpg" }),
+    }) } },
+  });
   vm.runInContext(routeSource, context);
-  const request = (body) => ({ json: async () => body });
+  const request = (body) => ({
+    json: async () => body,
+    formData: async () => {
+      const data = new FormData();
+      for (const [key, value] of Object.entries(body)) data.set(key, String(value));
+      data.append("images", new Blob(["test-image"], { type: "image/jpeg" }), "test.jpg");
+      return data;
+    },
+  });
 
   const created = await context.POST(request({ sku: "QTY-TEST", name: "Test", price: 10, cid: "test", qty: 12 }));
   assert.equal(created.status, 201);

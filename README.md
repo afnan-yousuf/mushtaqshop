@@ -20,6 +20,28 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Purchases and supplier bills
+
+Admins can open **Purchases → New purchase**, select an active supplier, enter the purchase date, and add products with whole-unit quantities and unit costs in PKR. Saving creates a numbered bill and increments each product's **Available Qty**. Selling prices are unchanged. Posted purchases are read-only.
+
+**Supplier Bills** shows totals, payments and balances, with supplier/reference search and payment-status filters. Open a bill to print/save it as PDF or record a partial/full payment made to the supplier. Recording a payment does not transfer money. Each payment retains its date, method, reference and notes.
+
+Purchase lines retain product names, SKUs and costs; bills retain supplier contact details even if those records change later. Amounts are stored as integer paisa. Purchase creation and stock changes use a MongoDB transaction, so the database must be MongoDB Atlas or a replica set. Bills and payments reject duplicate retries and payments exceeding the remaining balance.
+
+Run purchase unit tests:
+
+```bash
+node --test tests/purchases.test.mjs
+```
+
+For real transaction/concurrency tests, use a MongoDB account permitted to create and drop a temporary test database. The test creates a randomly named `mshop_pt_*` database and removes that exact database afterward; it does not write to the application's database.
+
+```powershell
+$env:RUN_PURCHASE_DB_TEST = "1"
+node --env-file=.env --test tests/purchases.integration.test.mjs
+Remove-Item Env:RUN_PURCHASE_DB_TEST
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

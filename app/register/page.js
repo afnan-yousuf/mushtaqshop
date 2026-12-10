@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import AuthLayout from "@/app/components/AuthLayout";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -53,28 +53,19 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-100 py-12 px-4">
-      <div className="w-full max-w-md p-6 bg-white rounded-lg shadow-lg border border-zinc-200">
-        <div className="text-center mb-8">
-          <Image src="/next.svg" alt="Logo" width={48} height={48} />
-          <h2 className="text-2xl font-bold mt-4 text-zinc-900">
-            Dukan Management
-          </h2>
-          <p className="text-zinc-600">Create your account</p>
-        </div>
-
+    <AuthLayout title="Create your account" description="Start organizing your business in one place.">
         {error && (
-          <div className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100">
+          <div role="alert" className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="name" className="block text-sm font-medium text-zinc-700 mb-1">
               Full Name
             </label>
-            <input
+            <input id="name"
               type="text"
               className="w-full border border-zinc-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
               value={name}
@@ -85,10 +76,10 @@ export default function Register() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-zinc-700 mb-1">
               Email
             </label>
-            <input
+            <input id="email"
               type="email"
               className="w-full border border-zinc-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
               value={email}
@@ -99,10 +90,10 @@ export default function Register() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="password" className="block text-sm font-medium text-zinc-700 mb-1">
               Password
             </label>
-            <input
+            <input id="password"
               type="password"
               className="w-full border border-zinc-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
               value={password}
@@ -114,10 +105,10 @@ export default function Register() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">
+            <label htmlFor="confirm-password" className="block text-sm font-medium text-zinc-700 mb-1">
               Confirm Password
             </label>
-            <input
+            <input id="confirm-password"
               type="password"
               className="w-full border border-zinc-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
               value={confirmPassword}
@@ -142,7 +133,6 @@ export default function Register() {
             Sign In
           </Link>
         </p>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }
