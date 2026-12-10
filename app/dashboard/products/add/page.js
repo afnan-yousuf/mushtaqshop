@@ -11,11 +11,13 @@ export default function AddProductPage() {
     sku: "",
     name: "",
     price: "",
+    qty: "0",
     details: "",
     cid: "",
     status: "active",
-    images: [""],
+    images: [null], // Holds File objects instead of URL strings
   });
+  const [previews, setPreviews] = useState([""]); // Local thumbnail previews
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -41,44 +43,67 @@ export default function AddProductPage() {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
+  // Handle selecting an image file at a specific index
   function handleImageChange(index, e) {
-    const images = [...form.images];
-    images[index] = e.target.value;
-    setForm({ ...form, images });
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const updatedImages = [...form.images];
+    updatedImages[index] = file;
+    setForm({ ...form, images: updatedImages });
+
+    const updatedPreviews = [...previews];
+    updatedPreviews[index] = URL.createObjectURL(file);
+    setPreviews(updatedPreviews);
   }
 
+  // Add another file input slot
   function addImage() {
-    setForm({ ...form, images: [...form.images, ""] });
+    setForm({ ...form, images: [...form.images, null] });
+    setPreviews([...previews, ""]);
   }
 
+  // Remove a file input slot
   function removeImage(index) {
     if (form.images.length <= 1) return;
     setForm({
       ...form,
       images: form.images.filter((_, i) => i !== index),
     });
+    setPreviews(previews.filter((_, i) => i !== index));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
+
     try {
-      const images = form.images
-        .map((url) => url.trim())
-        .filter((url) => url.length > 0);
+      // Filter out empty file slots
+      const validFiles = form.images.filter((file) => file !== null);
+
+      if (validFiles.length === 0) {
+        setLoading(false);
+        return Swal.fire("Error", "Please select at least one product image", "error");
+      }
+
+      // Build FormData payload
+      const formData = new FormData();
+      formData.append("sku", form.sku);
+      formData.append("name", form.name);
+      formData.append("price", form.price);
+      formData.append("qty", form.qty);
+      formData.append("details", form.details);
+      formData.append("cid", form.cid);
+      formData.append("status", form.status);
+
+      // Append each selected File under the key "images"
+      validFiles.forEach((file) => {
+        formData.append("images", file);
+      });
 
       const res = await fetch("/api/products", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sku: form.sku,
-          name: form.name,
-          price: Number(form.price),
-          details: form.details,
-          images,
-          cid: form.cid,
-          status: form.status,
-        }),
+        body: formData, // Do NOT set Content-Type header; browser handles boundary
       });
 
       const data = await res.json();
@@ -158,6 +183,21 @@ export default function AddProductPage() {
 
           <div>
             <label className="block text-sm font-medium text-zinc-700 mb-1">
+              Qty
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              className="w-full border border-zinc-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
+              value={form.qty}
+              onChange={(e) => setField("qty", e.target.value)}
+              placeholder="0"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-zinc-700 mb-1">
               Details
             </label>
             <textarea
@@ -204,32 +244,42 @@ export default function AddProductPage() {
 
           <div>
             <label className="block text-sm font-medium text-zinc-700 mb-1">
-              Image URLs
+              Product Images
             </label>
             <p className="text-xs text-zinc-500 mb-2">
-              Add one image URL per field. Add multiple fields for multiple images.
+              Select one image per slot. Add multiple slots for multiple images.
             </p>
-            <div className="space-y-2">
-              {form.images.map((url, index) => (
-                <div key={index} className="flex items-center gap-2">
+            <div className="space-y-3">
+              {form.images.map((_, index) => (
+                <div key={index} className="flex items-center gap-3">
                   <input
-                    type="text"
-                    className="flex-1 border border-zinc-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-                    value={url}
+                    type="file"
+                    accept="image/*"
                     onChange={(e) => handleImageChange(index, e)}
-                    placeholder="https://example.com/image.jpg"
+                    className="flex-1 border border-zinc-300 rounded px-3 py-1.5 text-sm file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-zinc-900 file:text-white hover:file:bg-zinc-700"
                   />
+
+                  {/* Thumbnail Preview */}
+                  {previews[index] && (
+                    <img
+                      src={previews[index]}
+                      alt={`Preview ${index + 1}`}
+                      className="w-12 h-12 object-cover rounded border border-zinc-300"
+                    />
+                  )}
+
                   {form.images.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeImage(index)}
-                      className="text-zinc-500 hover:text-red-600"
+                      className="text-sm text-zinc-500 hover:text-red-600"
                     >
                       Remove
                     </button>
                   )}
                 </div>
               ))}
+
               <button
                 type="button"
                 onClick={addImage}
@@ -245,7 +295,7 @@ export default function AddProductPage() {
             disabled={loading}
             className="w-full bg-black text-white py-2 rounded hover:bg-zinc-800 transition font-medium disabled:opacity-50"
           >
-            {loading ? "Adding..." : "Add Product"}
+            {loading ? "Uploading & Adding..." : "Add Product"}
           </button>
         </form>
       </div>

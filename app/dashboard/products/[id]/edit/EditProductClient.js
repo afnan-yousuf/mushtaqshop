@@ -14,6 +14,7 @@ export default function EditProductClient({ id }) {
     sku: "",
     name: "",
     price: "",
+    qty: "0",
     details: "",
     cid: "",
     status: "active",
@@ -50,8 +51,9 @@ export default function EditProductClient({ id }) {
           setForm({
             sku: p.sku || "",
             name: p.name || "",
-            price: p.price || "",
-            details: p.details || "",
+             price: p.price || "",
+             qty: p.qty ?? 0,
+             details: p.details || "",
             cid: p.cid || "",
             status: p.status || "active",
             images: Array.isArray(p.images) && p.images.length > 0
@@ -102,8 +104,9 @@ export default function EditProductClient({ id }) {
           id,
           sku: form.sku,
           name: form.name,
-          price: Number(form.price),
-          details: form.details,
+           price: Number(form.price),
+           qty: Number(form.qty),
+           details: form.details,
           images,
           cid: form.cid,
           status: form.status,
@@ -232,10 +235,25 @@ export default function EditProductClient({ id }) {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-zinc-700 mb-1">
-              Details
-            </label>
+           <div>
+             <label className="block text-sm font-medium text-zinc-700 mb-1">
+               Qty
+             </label>
+             <input
+               type="number"
+               min="0"
+               step="1"
+               className="w-full border border-zinc-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
+               value={form.qty}
+               onChange={(e) => setField("qty", e.target.value)}
+               placeholder="0"
+             />
+           </div>
+
+           <div>
+             <label className="block text-sm font-medium text-zinc-700 mb-1">
+                Details
+              </label>
             <textarea
               className="w-full border border-zinc-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
               value={form.details}

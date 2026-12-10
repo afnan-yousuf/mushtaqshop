@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Product from "@/models/Product";
 import dbConnection from "@/lib/db";
+import cloudinary from "@/lib/cloudinary";
 
 export async function GET() {
   try {
@@ -21,24 +22,72 @@ export async function GET() {
 export async function POST(request) {
   try {
     await dbConnection();
-    const body = await request.json();
+
+    // 1. Switch from request.json() to request.formData()
+    const formData = await request.formData();
+
+    const sku = formData.get("sku");
+    const name = formData.get("name");
+    const price = Number(formData.get("price"));
+    const qty = formData.get("qty") ? Number(formData.get("qty")) : 0;
+    const details = formData.get("details");
+    const cid = formData.get("cid");
+    const status = formData.get("status") || "active";
+
+    // 2. Get all uploaded image files (works for single or multiple images)
+    const files = formData.getAll("images");
+
+    if (!files || files.length === 0) {
+      return NextResponse.json(
+        { success: false, error: "At least one product image is required" },
+        { status: 400 }
+      );
+    }
+
+    // 3. Upload each image to Cloudinary
+    const uploadedImageUrls = [];
+
+    for (const file of files) {
+      // Skip if empty file input
+      if (!file || typeof file === "string" || file.size === 0) continue;
+
+      const bytes = await file.arrayBuffer();
+      const buffer = Buffer.from(bytes);
+
+      const uploadResult = await new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+          { folder: "bootcamp_products" },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          }
+        );
+        uploadStream.end(buffer);
+      });
+
+      uploadedImageUrls.push(uploadResult.secure_url);
+    }
+
+    // 4. Create Product using your exact schema fields
     const newProduct = await Product.create({
-      sku: body.sku,
-      name: body.name,
-      price: body.price,
-      details: body.details,
-      images: body.images,
-      cid: body.cid,
-      status: body.status || "active",
+      sku,
+      name,
+      price,
+      qty,
+      details,
+      images: uploadedImageUrls, // Array of Cloudinary URLs
+      cid,
+      status,
     });
+
     return NextResponse.json(
       { success: true, data: newProduct },
-      { status: 201 },
+      { status: 201 }
     );
   } catch (error) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 400 },
+      { status: 400 }
     );
   }
 }
@@ -47,7 +96,7 @@ export async function PUT(request) {
   try {
     await dbConnection();
     const body = await request.json();
-    const { id, sku, name, price, details, images, cid, status } = body;
+    const { id, sku, name, price, qty, details, images, cid, status } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -60,6 +109,7 @@ export async function PUT(request) {
     if (sku !== undefined) updateData.sku = sku;
     if (name !== undefined) updateData.name = name;
     if (price !== undefined) updateData.price = price;
+    if (qty !== undefined) updateData.qty = qty;
     if (details !== undefined) updateData.details = details;
     if (images !== undefined) updateData.images = images;
     if (cid !== undefined) updateData.cid = cid;

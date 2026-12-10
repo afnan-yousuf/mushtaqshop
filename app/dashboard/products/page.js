@@ -106,7 +106,9 @@ export default function ProductsPage() {
         <p className="text-zinc-500">Loading products...</p>
       ) : (
         <div className="bg-white p-6 rounded-lg shadow border border-zinc-200">
-          <h2 className="text-lg font-semibold mb-4 text-zinc-900">Product List</h2>
+          <h2 className="text-lg font-semibold mb-4 text-zinc-900">
+            Product List
+          </h2>
           {products.length === 0 ? (
             <p className="text-zinc-500">No products found.</p>
           ) : (
@@ -114,13 +116,30 @@ export default function ProductsPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-zinc-200">
-                    <th className="p-3 text-sm font-semibold text-zinc-700">Image</th>
-                    <th className="p-3 text-sm font-semibold text-zinc-700">SKU</th>
-                    <th className="p-3 text-sm font-semibold text-zinc-700">Name</th>
-                    <th className="p-3 text-sm font-semibold text-zinc-700">Price</th>
-                    <th className="p-3 text-sm font-semibold text-zinc-700">Category</th>
-                    <th className="p-3 text-sm font-semibold text-zinc-700">Status</th>
-                    <th className="p-3 text-sm font-semibold text-zinc-700">Actions</th>
+                    <th className="p-3 text-sm font-semibold text-zinc-700">
+                      Image
+                    </th>
+                    <th className="p-3 text-sm font-semibold text-zinc-700">
+                      SKU
+                    </th>
+                    <th className="p-3 text-sm font-semibold text-zinc-700">
+                      Name
+                    </th>
+                    <th className="p-3 text-sm font-semibold text-zinc-700">
+                      Price
+                    </th>
+                    <th className="p-3 text-sm font-semibold text-zinc-700">
+                      Qty
+                    </th>
+                    <th className="p-3 text-sm font-semibold text-zinc-700">
+                      Category
+                    </th>
+                    <th className="p-3 text-sm font-semibold text-zinc-700">
+                      Status
+                    </th>
+                    <th className="p-3 text-sm font-semibold text-zinc-700">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -156,6 +175,9 @@ export default function ProductsPage() {
                       </td>
                       <td className="p-3 text-sm text-zinc-700">
                         ${Number(product.price || 0).toLocaleString()}
+                      </td>
+                      <td className="p-3 text-sm text-zinc-700">
+                        {Number(product.qty || 0).toLocaleString()}
                       </td>
                       <td className="p-3 text-sm text-zinc-600">
                         {categoryName(product.cid)}

@@ -13,8 +13,8 @@ export default function DashboardLayout({ children }) {
           </button>
         </form>
       </nav>
-      <div className="flex flex-1">
-        <aside className="w-64 bg-zinc-200 p-4 border-r border-zinc-300">
+      <div className="flex flex-1 flex-col md:flex-row">
+        <aside className="w-full md:w-64 shrink-0 bg-zinc-200 p-4 border-r border-zinc-300">
           <nav className="space-y-2">
             <Link
               href="/dashboard"
@@ -40,9 +40,15 @@ export default function DashboardLayout({ children }) {
             >
               Categories
             </Link>
+            <Link href="/dashboard/suppliers" className="block p-2 rounded hover:bg-zinc-300 text-zinc-800">
+              Suppliers
+            </Link>
+            <Link href="/dashboard/customers" className="block p-2 rounded hover:bg-zinc-300 text-zinc-800">
+              Customers
+            </Link>
           </nav>
         </aside>
-        <main className="flex-1 p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
       </div>
     </div>
   );
