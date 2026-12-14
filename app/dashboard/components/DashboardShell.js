@@ -7,6 +7,7 @@ import Icon from "@/app/components/Icon";
 const groups = [
   { label: "Workspace", links: [["Overview", "/dashboard", "overview"]] },
   { label: "Inventory & purchasing", links: [["Products", "/dashboard/products", "box"], ["Categories", "/dashboard/categories", "category"], ["Purchases", "/dashboard/purchases", "purchase"], ["Supplier bills", "/dashboard/supplier-bills", "bill"]] },
+  { label: "Sales & receivables", links: [["Sales", "/dashboard/sales", "purchase"], ["Customer invoices", "/dashboard/customer-invoices", "bill"]] },
   { label: "Your network", links: [["Suppliers", "/dashboard/suppliers", "truck"], ["Customers", "/dashboard/customers", "people"]] },
 ];
 
@@ -15,7 +16,7 @@ export default function DashboardShell({ children }) {
   const drawer = useRef(null);
   const active = (href) => href === "/dashboard" ? pathname === href : pathname.startsWith(href);
   const current = groups.flatMap((group) => group.links).find(([, href]) => active(href))?.[0] || "Workspace";
-  const nested = pathname.endsWith("/add") ? "New entry" : pathname.endsWith("/edit") ? "Edit details" : /purchases\/[a-f\d]{24}$/.test(pathname) ? "Bill details" : null;
+  const nested = pathname.endsWith("/add") ? "New entry" : pathname.endsWith("/edit") ? "Edit details" : /purchases\/[a-f\d]{24}$/.test(pathname) ? "Bill details" : /sales\/[a-f\d]{24}$/.test(pathname) ? "Invoice details" : null;
   function navigation() {
     return <>
       <Link className="brand" href="/dashboard" onClick={() => drawer.current?.close()}><span className="brand-symbol"><Icon name="box" size={24} /></span><span>Mushtaq<span className="brand-accent">Shop</span><small>BUSINESS WORKSPACE</small></span></Link>

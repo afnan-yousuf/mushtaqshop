@@ -42,6 +42,26 @@ node --env-file=.env --test tests/purchases.integration.test.mjs
 Remove-Item Env:RUN_PURCHASE_DB_TEST
 ```
 
+## Sales and customer invoices
+
+Use **Sales → New sale** to select an active customer, sale date and in-stock products. Each product's catalog price fills automatically and can be edited for that invoice without changing the catalog. Quantities must be whole units, and invoice totals must be positive. All amounts are PKR.
+
+Saving atomically reduces **Available Qty** and creates an unpaid, numbered customer invoice. Posted sales are read-only. Customer and product details are retained on the invoice even if the original records change. Concurrent sales cannot oversell stock; retrying a saved submission does not deduct stock again.
+
+Open **Customer invoices → View / Receive** to print an invoice or record partial/full payments received from the customer. Each receipt retains its date, method, reference and notes. Payments cannot exceed the remaining balance and do not initiate a bank transfer.
+
+```bash
+node --test tests/sales.test.mjs tests/sale-api.test.mjs
+```
+
+The optional MongoDB integration test creates and cleans up a separate `mshop_st_*` database, never the application database:
+
+```powershell
+$env:RUN_SALE_DB_TEST = "1"
+node --env-file=.env --test tests/sales.integration.test.mjs
+Remove-Item Env:RUN_SALE_DB_TEST
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

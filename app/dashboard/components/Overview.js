@@ -4,6 +4,7 @@ import Link from "next/link";
 import Icon from "@/app/components/Icon";
 import { purchaseRequest } from "../purchases/purchase-client";
 import { billStatus, formatMoney } from "@/lib/purchase-values.mjs";
+import SalesSummary from "./SalesSummary";
 
 export default function Overview() {
   const [data, setData] = useState(null);
@@ -41,6 +42,7 @@ export default function Overview() {
     <header className="page-heading"><div><p className="eyebrow">YOUR BUSINESS AT A GLANCE</p><h1>Overview</h1><p>Welcome back. Here’s what’s happening in your shop.</p></div><Link className="primary-button" href="/dashboard/purchases/add"><Icon name="plus" size={18} />New purchase</Link></header>
     {error && <div role="alert" className="notice-error">Could not load the overview: {error} <button onClick={() => { setError(""); setReload((n) => n + 1); }}>Try again</button></div>}
     <div className="stat-grid">{stats.map((stat) => <Link href={stat.href} key={stat.label} className="stat-card"><div className="stat-top"><span>{stat.label}</span><span className={`stat-icon ${stat.color}`}><Icon name={stat.icon} /></span></div><strong className={!data ? "skeleton-value" : ""}>{data ? stat.value : "—"}</strong><div className="stat-bottom"><span>{data ? stat.detail : error ? "Unavailable" : "Loading..."}</span><Icon name="arrow" size={16} /></div></Link>)}</div>
+    <SalesSummary />
     <div className="overview-charts">
       <section className="surface purchase-chart"><div className="panel-heading"><div><h2>Purchase activity</h2><p>Monthly purchasing over the last six months</p></div><span className="subtle-pill">PKR</span></div>
         <div className="bar-chart" role="img" aria-label={data ? data.months.map((month) => `${month.label}: ${formatMoney(month.total)}`).join(", ") : "Purchase activity unavailable"}>{(data?.months || Array.from({ length: 6 }, (_, i) => ({ key: i, label: "—", total: 0 }))).map((month) => <div className="chart-column" key={month.key}><div className="bar-track"><div className="chart-bar" style={{ height: `${month.total ? Math.max(3, month.total / maxMonth * 100) : 0}%` }} /><span className="chart-tooltip">{formatMoney(month.total)}</span></div><span>{month.label}</span></div>)}</div>
