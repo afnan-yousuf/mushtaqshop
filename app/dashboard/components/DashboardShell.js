@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Icon from "@/app/components/Icon";
 
 const groups = [
-  { label: "Workspace", links: [["Overview", "/dashboard", "overview"]] },
+  { label: "Workspace", links: [["Overview", "/dashboard", "overview"], ["POS", "/pos", "box"]] },
   { label: "Inventory & purchasing", links: [["Products", "/dashboard/products", "box"], ["Categories", "/dashboard/categories", "category"], ["Purchases", "/dashboard/purchases", "purchase"], ["Supplier bills", "/dashboard/supplier-bills", "bill"]] },
   { label: "Sales & receivables", links: [["Sales", "/dashboard/sales", "purchase"], ["Customer invoices", "/dashboard/customer-invoices", "bill"]] },
   { label: "Your network", links: [["Suppliers", "/dashboard/suppliers", "truck"], ["Customers", "/dashboard/customers", "people"]] },
